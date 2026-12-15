@@ -244,7 +244,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offse
 
   <section>
     <h2>Love coupons</h2>
-    <p class="lead">Four gifts from me. Tap Use it and a text opens for me.</p>
+    <p class="lead">Four gifts from me. You can use only one, so choose well. Tap Use it and a text opens for me.</p>
     <div class="cps" id="cps"></div>
   </section>
 
@@ -378,13 +378,16 @@ $('gp').onclick=function(){$('gal').scrollBy({left:-300,behavior:'smooth'})};$('
 /* coupons */
 var CP=[['A dinner of your choice','You pick the place. I pay and I show up on time.'],['Breakfast in bed','I will make it and bring it to you.'],['A nails day','Your choice of style, my treat.'],['Movie night','You choose the movie and the snacks. No phone for me.']];
 var used={};try{used=JSON.parse(localStorage.getItem('cpUsed')||'{}')}catch(e){}
+var anyUsed=Object.keys(used).length>0,cpEls=[];
+function lockOthers(keep){cpEls.forEach(function(o){if(o.i===keep)return;var a=o.d.querySelector('a');if(a)a.remove();if(!o.d.querySelector('.lk')){var u=document.createElement('small');u.className='lk';u.textContent='Only one coupon. You have used yours.';u.style.display='block';o.r.appendChild(u)}o.d.classList.add('used')})}
 CP.forEach(function(c,i){var d=document.createElement('div');d.className='cp'+(used[i]?' used':'');
  d.innerHTML='<div class="l"></div><div class="r"><b></b><small></small></div>';d.querySelector('b').textContent=c[0];d.querySelector('small').textContent=c[1];
- var r=d.querySelector('.r');
+ var r=d.querySelector('.r');cpEls.push({d:d,r:r,i:i});
  if(used[i]){var u=document.createElement('small');u.textContent=' Used';u.style.display='block';r.appendChild(u)}else{
   var a=document.createElement('a');a.href='sms:+233200684070&body='+encodeURIComponent('Hi love, I am using my coupon: '+c[0]+'.');a.textContent='Use it';
-  a.onclick=function(){used[i]=1;try{localStorage.setItem('cpUsed',JSON.stringify(used))}catch(e){}if(!reduce)rain(10);setTimeout(function(){d.classList.add('used');a.remove();var u=document.createElement('small');u.textContent='Used. Now text him.';u.style.display='block';r.appendChild(u)},200)};r.appendChild(a)}
+  a.onclick=function(){if(Object.keys(used).length>0)return false;used[i]=1;lockOthers(i);try{localStorage.setItem('cpUsed',JSON.stringify(used))}catch(e){}if(!reduce)rain(10);setTimeout(function(){d.classList.add('used');a.remove();var u=document.createElement('small');u.textContent='Used. Now text him.';u.style.display='block';r.appendChild(u)},200)};r.appendChild(a)}
  $('cps').appendChild(d)});
+if(anyUsed){var k=Object.keys(used)[0];lockOthers(+k)}
 /* wishes */
 var wt=$('wt'),ws=$('ws');
 try{wt.value=localStorage.getItem('wish')||''}catch(e){}
