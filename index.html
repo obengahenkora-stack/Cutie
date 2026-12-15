@@ -353,14 +353,18 @@ function claimDone(n,net,nm){var d=$('cdone');d.hidden=false;$('cf').hidden=true
  var p=document.createElement('p');p.className='ok';p.textContent='Got it. '+net+' '+n+' ('+nm+').';d.appendChild(p);
  var a=document.createElement('a');a.className='cta';a.href='sms:+233200684070&body='+encodeURIComponent(mailBody(n,net,nm));a.textContent='Text him now';d.appendChild(a);
  var q=document.createElement('p');q.className='note';q.textContent='Tap the button. A message opens with your details. Press send so he gets it.';d.appendChild(q)}
-$('spin').onclick=function(){if(won)return;won=true;$('spin').disabled=true;
- var r=360*6+(Math.random()*40-20);$('wh').style.transform='rotate('+r+'deg)';
+var WS={};try{WS=JSON.parse(localStorage.getItem('wheelState')||'{}')}catch(e){}
+function wsave(){try{localStorage.setItem('wheelState',JSON.stringify(WS))}catch(e){}}
+$('spin').onclick=function(){if(won)return;won=true;$('spin').disabled=true;WS={spun:1,r:360*6+(Math.random()*40-20)};wsave();
+ var r=WS.r;$('wh').style.transform='rotate('+r+'deg)';
  setTimeout(function(){$('pz').textContent='GH₵1,000';$('cl').hidden=false;if(!reduce){show(8);rain(30)}},reduce?0:5300)};
 $('cf').addEventListener('submit',async function(e){e.preventDefault();var n=$('mo').value.replace(/\s/g,''),net=$('mn').value,nm=$('mname').value.trim();
  if(!/^0\d{9}$/.test(n)){$('mo').setCustomValidity('Enter 10 digits, starting with 0');$('mo').reportValidity();setTimeout(function(){$('mo').setCustomValidity('')},50);return}
  $('csend').disabled=true;
  try{var db=await claude.use('db');if(db){await db.doc('claims/wheel').set({number:n,network:net,name:nm,prize:'GHS 1000',at:Date.now()})}}catch(err){}
- claimDone(n,net,nm)});
+ WS.claim={n:n,net:net,nm:nm};wsave();claimDone(n,net,nm)});
+if(WS.spun){won=true;var sb=$('spin');sb.disabled=true;var wh=$('wh');wh.style.transition='none';wh.style.transform='rotate('+(WS.r||2160)+'deg)';
+ $('pz').textContent='GH₵1,000';$('cl').hidden=false;if(WS.claim)claimDone(WS.claim.n,WS.claim.net,WS.claim.nm)}
 /* audio */
 var va=$('va'),vp=$('vp'),sa=$('sa'),sp=$('sp');
 function wire(a,btn,txt,bar,other,label){
